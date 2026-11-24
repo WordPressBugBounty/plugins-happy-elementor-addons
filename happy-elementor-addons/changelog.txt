@@ -1,9 +1,18 @@
+= 3.53.0 - 24 November 2026 =
+
+- New: Expanded Atomic V4 support with new Atomic features, Classic features, Extensions & GSAP features.
+- Update: Updated Slick & Chat.js libraries.
+- Update: Improved Happy Addons Dashboard with feature search and counts.
+- Fix: Resolved stored XSS and broken access control vulnerabilities.
+- Fix: Improved feature toggling, icon alignment and request security.
+
 = 3.52.0 - 18 November 2026 =
 
 - Fix: Addressed multiple security vulnerabilities across widgets, AJAX endpoints, admin features, and Theme Builder, including stored XSS.
 - Fix: Resolved Mailchimp subscription, audience loading, and template compatibility issues.
 - Update: Hardened AJAX query handling, improved output escaping and request validation, and updated DOMPurify.
 - Update: Improved Mailchimp double opt-in messaging and form data retention on failed submissions.
+- Update: Updated the Slick carousel library.
 
 = 3.51.3 - 10 November 2026 =
 

@@ -766,3 +766,8 @@
 	-ms-flex-order: -2;
 	        order: -2;
 }
+
+.elementor-panel .elementor-element[data-library-element-type^=ha-a-] > .eicon-atomic {
+	inset-inline-end: auto;
+	inset-inline-start: 6px;
+}
