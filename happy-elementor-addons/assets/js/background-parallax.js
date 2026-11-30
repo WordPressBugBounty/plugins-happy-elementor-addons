@@ -22,7 +22,7 @@
       if (!$scope.hasClass("ha-bg-parallax-yes")) return;
       var target = $scope,
         widget_id = target.data("id"),
-        editor_target = target.find('#ha-bg-parallax-' + widget_id),
+        editor_target = target.find('#' + CSS.escape('ha-bg-parallax-' + widget_id)),
         editMode = elementorFrontend.isEditMode() && editor_target.length > 0,
         target_dom = editMode ? editor_target : target;
       var parallaxSettings = target_dom.data("ha-bg-parallax");

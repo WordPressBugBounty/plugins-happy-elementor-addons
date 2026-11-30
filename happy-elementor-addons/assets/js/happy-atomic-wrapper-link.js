@@ -39,6 +39,11 @@
     var config = this.config;
     var anchor = d.createElement('a');
     anchor.href = config.url;
+
+    // Same protocols WordPress allows in links.
+    if (!/^(https?|ftps?|mailto|news|ircs?|irc6|gopher|nntp|feed|telnet|mms|rtsp|sms|svn|tel|fax|xmpp|webcal|urn):$/i.test(anchor.protocol)) {
+      return;
+    }
     anchor.target = config.is_external ? '_blank' : '_self';
     anchor.rel = (config.nofollow ? 'nofollow noreferrer' : '') + (config.is_external ? ' noopener' : '');
     anchor.style.display = 'none';

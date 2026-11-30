@@ -21,12 +21,12 @@
       var afterDirection = (sliderOrientation === 'vertical') ? 'up' : 'right';
 
 
-      container.wrap("<div class='twentytwenty-wrapper twentytwenty-" + sliderOrientation + "'></div>");
+      container.wrap($('<div>').addClass('twentytwenty-wrapper twentytwenty-' + (sliderOrientation === 'vertical' ? 'vertical' : 'horizontal')));
       if(!options.no_overlay) {
         container.append("<div class='twentytwenty-overlay'></div>");
         var overlay = container.find(".twentytwenty-overlay");
-        overlay.append("<div class='twentytwenty-before-label' data-content='"+options.before_label+"'></div>");
-        overlay.append("<div class='twentytwenty-after-label' data-content='"+options.after_label+"'></div>");
+        overlay.append($('<div>').addClass('twentytwenty-before-label').attr('data-content', options.before_label));
+        overlay.append($('<div>').addClass('twentytwenty-after-label').attr('data-content', options.after_label));
       }
       var beforeImg = container.find("img:first");
       var afterImg = container.find("img:last");

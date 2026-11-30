@@ -265,7 +265,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       } else {
         tag = ha.library.getTags()[tag];
       }
-      this.ui.filterBar.find('.haTemplateLibrary__filter-btn').html(tag + ' <i class="eicon-caret-down"></i>');
+      this.ui.filterBar.find('.haTemplateLibrary__filter-btn').html(_.escape(tag) + ' <i class="eicon-caret-down"></i>');
     },
     updatePerfectScrollbar: function updatePerfectScrollbar() {
       if (!this.perfectScrollbar) {

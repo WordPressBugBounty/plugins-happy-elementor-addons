@@ -1,7 +1,13 @@
+= 3.54.0 - 30 November 2026 =
+
+- Update: Migrated chart widgets to Chart.js 4. Happy Elementor Addons Pro 4.5.0  or later is required for Pro chart widgets.
+- Fix: Resolved additional stored XSS vulnerabilities across widgets, editor previews, and repeater titles.
+- Fix: Hardened element ID, selector, and tag handling across widgets and extensions.
+
 = 3.53.0 - 24 November 2026 =
 
 - New: Expanded Atomic V4 support with new Atomic features, Classic features, Extensions & GSAP features.
-- Update: Updated Slick & Chat.js libraries.
+- Update: Updated Slick & Chart.js libraries.
 - Update: Improved Happy Addons Dashboard with feature search and counts.
 - Fix: Resolved stored XSS and broken access control vulnerabilities.
 - Fix: Improved feature toggling, icon alignment and request security.

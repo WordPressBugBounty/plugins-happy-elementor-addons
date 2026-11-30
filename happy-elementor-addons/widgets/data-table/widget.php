@@ -206,7 +206,7 @@ class Data_Table extends Base {
 			[
 				'type' => Controls_Manager::REPEATER,
 				'fields' => $repeater->get_controls(),
-				'title_field' => '{{{ column_name }}}',
+				'title_field' => '{{ column_name }}',
 				'default' => [
 					[
 						'column_name' => __( 'WordPress', 'happy-elementor-addons' )
@@ -542,7 +542,7 @@ class Data_Table extends Base {
 			[
 				'type' => Controls_Manager::REPEATER,
 				'fields' => $repeater->get_controls(),
-				'title_field' => '<# print( (row_column_type == "column" ) ? cell_name : ("Row Starts") ) #>',
+				'title_field' => '<# print( _.escape( (row_column_type == "column" ) ? cell_name : ("Row Starts") ) ) #>',
 				'default' => [
 					[
 						'row_column_type' => 'row',

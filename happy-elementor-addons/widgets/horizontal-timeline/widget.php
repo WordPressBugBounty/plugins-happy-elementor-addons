@@ -272,7 +272,7 @@ class Horizontal_Timeline extends Base {
 				'show_label' => false,
 				'type' => Controls_Manager::REPEATER,
 				'fields' => $repeater->get_controls(),
-				'title_field' => '{{{ event_title }}}',
+				'title_field' => '{{ event_title }}',
 				'default' => [
 					[
 						'event_date' => 'Jan 01, 2021',
@@ -1215,7 +1215,7 @@ class Horizontal_Timeline extends Base {
 							<?php if ( ! empty( $timeline['image']['url'] ) ) : ?>
 								<?php
 									if( 'yes' === $settings['magnific_popup'] && ! ha_elementor()->editor->is_edit_mode() ){
-										$magnific_popup = 'data-mfp-src=' . esc_url($timeline['image']['url']);
+										$magnific_popup = 'data-mfp-src="' . esc_url($timeline['image']['url']) . '"';
 									}
 								?>
 								<div class="ha-horizontal-timeline-image" <?php echo $magnific_popup;?>>
@@ -1253,7 +1253,7 @@ class Horizontal_Timeline extends Base {
 
 							<?php
 							if ($timeline['event_description']) {
-								printf('<div class="ha-horizontal-timeline-description">%s</div>', $this->parse_text_editor($timeline['event_description']));
+								printf('<div class="ha-horizontal-timeline-description">%s</div>', wp_kses_post( $this->parse_text_editor($timeline['event_description']) ));
 							}
 							?>
 						</div>

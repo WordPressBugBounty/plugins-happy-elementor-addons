@@ -258,7 +258,7 @@ class Comparison_Table extends Base {
 			[
 				'type'          => Controls_Manager::REPEATER,
 				'fields'        => $repeater->get_controls(),
-				'title_field'   => '{{{ column_name }}}',
+				'title_field'   => '{{ column_name }}',
 				'item_actions'  => [
 					'sort' => false,
 				],
@@ -627,7 +627,7 @@ class Comparison_Table extends Base {
 						'column_text'         => __( '250', 'happy-elementor-addons' ),
 					],
 				],
-				'title_field'  => '{{{ row_column_type == "row" ? "Row Start" : (column_content_type == "text"  ? column_text : "" || column_content_type == "icon" ? elementor.helpers.renderIcon( this, column_icon, {}, "i", "panel" ) +" Icon" : "" || column_content_type == "blank" ? "Blank" : ""|| column_content_type == "image" ? "Image" : "") }}}',
+				'title_field'  => '{{{ row_column_type == "row" ? "Row Start" : (column_content_type == "text"  ? _.escape( column_text ) : "" || column_content_type == "icon" ? elementor.helpers.renderIcon( this, column_icon, {}, "i", "panel" ) +" Icon" : "" || column_content_type == "blank" ? "Blank" : ""|| column_content_type == "image" ? "Image" : "") }}}',
 
 			]
 		);
@@ -828,7 +828,7 @@ class Comparison_Table extends Base {
 						],
 					],
 				],
-				'title_field'   => '{{{ btn_title }}}',
+				'title_field'   => '{{ btn_title }}',
 				'prevent_empty' => false,
 			]
 		);
@@ -1632,7 +1632,7 @@ class Comparison_Table extends Base {
 								printf( '<%1$s class="%2$s">%3$s</%1$s>',
 									ha_escape_tags( $head['title_tag'] ),
 									'ha-comparison-table__head-column-cell-title-tag',
-									$head['column_name']
+									wp_kses_post( $head['column_name'] )
 								);
 							?>
 							<div class="ha-comparison-table__head-column-cell-content">

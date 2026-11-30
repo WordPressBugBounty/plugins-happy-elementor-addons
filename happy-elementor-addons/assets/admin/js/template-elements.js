@@ -284,6 +284,17 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
       }
     });
   }
+  function escHtml(str) {
+    return String(str === undefined || str === null ? "" : str).replace(/[&<>"']/g, function (c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c];
+    });
+  }
   function populate_option(optionData, selectedVal) {
     var optionHTML = "";
     for (var _i = 0, _Object$entries = Object.entries(optionData); _i < _Object$entries.length; _i++) {
@@ -291,7 +302,7 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
         key = _Object$entries$_i[0],
         option = _Object$entries$_i[1];
       if (option.hasOwnProperty("type")) {
-        optionHTML += "<optgroup label='" + option.title + "'>";
+        optionHTML += "<optgroup label='" + escHtml(option.title) + "'>";
         for (var _i2 = 0, _Object$entries2 = Object.entries(option.conditions); _i2 < _Object$entries2.length; _i2++) {
           var _Object$entries2$_i = _slicedToArray(_Object$entries2[_i2], 2),
             subkey = _Object$entries2$_i[0],
@@ -305,7 +316,7 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
             optionTitle = optionTitle + " [Pro]";
             isDisabled = " disabled";
           }
-          optionHTML += "<option value='" + optionKey + "' " + isDisabled + isSelected + ">" + optionTitle + "</option>";
+          optionHTML += "<option value='" + escHtml(optionKey) + "' " + isDisabled + isSelected + ">" + escHtml(optionTitle) + "</option>";
         }
         optionHTML += "</optgroup>";
       } else {
@@ -318,7 +329,7 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
           optionTitle = optionTitle + " [Pro]";
           isDisabled = " disabled";
         }
-        optionHTML += "<option value='" + optionKey + "' " + isDisabled + isSelected + ">" + optionTitle + "</option>";
+        optionHTML += "<option value='" + escHtml(optionKey) + "' " + isDisabled + isSelected + ">" + escHtml(optionTitle) + "</option>";
       }
     }
     return optionHTML;

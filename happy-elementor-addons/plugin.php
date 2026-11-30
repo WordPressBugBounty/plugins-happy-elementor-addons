@@ -4,7 +4,7 @@
  * Plugin Name: Happy Elementor Addons
  * Plugin URI: https://happyaddons.com/
  * Description: <a href="https://happyaddons.com/">Happy Addons for Elementor</a> Is the Best Elementor Addons Comes With 44+ Free Elementor Widgets Including Table Builder, Testimonial, Event Calendar,Slider,News Ticker, Image Grid, etc & Features Like Elementor Equal Height, Text Stroke, Shape Dividers, Floating Effect, Grid Layout, 500+ Elementor Icons, 450+ Template Packs & More.
- * Version: 3.53.0
+ * Version: 3.54.0
  * Author: Leevio
  * Author URI: https://happyaddons.com/
  * Elementor tested up to: 4.4
@@ -39,9 +39,9 @@ defined('ABSPATH') || die();
 
 
 if ( defined( 'HAPPY_ADDONS_DEV' ) && true == HAPPY_ADDONS_DEV ) {
- 	define('HAPPY_ADDONS_VERSION', '3.53.0' . time() );
+ 	define('HAPPY_ADDONS_VERSION', '3.54.0' . time() );
 } else {
- 	define( 'HAPPY_ADDONS_VERSION', '3.53.0' );
+ 	define( 'HAPPY_ADDONS_VERSION', '3.54.0' );
 }
 define('HAPPY_ADDONS__FILE__', __FILE__);
 define('HAPPY_ADDONS_DIR_PATH', plugin_dir_path(HAPPY_ADDONS__FILE__));
@@ -82,6 +82,8 @@ function ha_let_the_journey_begin() {
 
     require HAPPY_ADDONS_DIR_PATH . 'base.php';
     \Happy_Addons\Elementor\Base::instance()->init();
+
+    add_action('admin_notices', 'ha_pro_chart_compatibility_notice');
 }
 
 add_action('plugins_loaded', 'ha_let_the_journey_begin');
@@ -146,6 +148,31 @@ function ha_required_elementor_version_missing_notice() {
         '<strong>' . esc_html__('Elementor', 'happy-elementor-addons') . '</strong>',
         '<a href="' . esc_url($notice_url) . '">' . $notice_title . '</a>',
         HAPPY_ADDONS_MINIMUM_ELEMENTOR_VERSION
+    );
+
+    printf('<div class="notice notice-warning is-dismissible"><p style="padding: 13px 0">%1$s</p></div>', $notice);
+}
+
+/**
+ * Admin notice when the active Happy Addons Pro version predates the
+ * Chart.js 4 chart widgets.
+ *
+ * @return void
+ */
+function ha_pro_chart_compatibility_notice() {
+    if (!defined('HAPPY_ADDONS_PRO_VERSION') || version_compare(HAPPY_ADDONS_PRO_VERSION, '4.5.0', '>=')) {
+        return;
+    }
+
+    $notice_title = __('Update Happy Elementor Addons Pro', 'happy-elementor-addons');
+    $notice_url = wp_nonce_url(self_admin_url('update.php?action=upgrade-plugin&plugin=happy-elementor-addons-pro/happy-elementors-addons-pro.php'), 'upgrade-plugin_happy-elementor-addons-pro/happy-elementors-addons-pro.php');
+
+    $notice = sprintf(
+        /* translators: 1: Plugin name 2: Required version 3: Update link */
+        esc_html__('%1$s version %2$s or later is required for optimal performance. %3$s', 'happy-elementor-addons'),
+        '<strong>' . esc_html__('Happy Elementor Addons Pro', 'happy-elementor-addons') . '</strong>',
+        '4.5.0',
+        '<a href="' . esc_url($notice_url) . '">' . esc_html($notice_title) . '</a>'
     );
 
     printf('<div class="notice notice-warning is-dismissible"><p style="padding: 13px 0">%1$s</p></div>', $notice);

@@ -22,9 +22,32 @@ function haObserveTarget(target, callback) {
   'use strict';
 
   var $window = $(window);
+
+  // Element ids are not sanitized by Elementor; strip them before use in selectors and globals.
+  function haSafeId(id) {
+    return String(id === undefined || id === null ? '' : id).replace(/[^a-zA-Z0-9_-]/g, '');
+  }
   $.fn.getHappySettings = function () {
     return this.data('happy-settings');
   };
+
+  /**
+   * Chart widgets are built against the Chart.js 4 API. Bail out when another
+   * plugin has registered the "chart-js" handle with an older library instead
+   * of letting every chart fail with a cryptic error.
+   */
+  function haIsChartJsCompatible() {
+    if (typeof Chart === 'undefined') {
+      console.error('Happy Addons: Chart.js is not loaded. Make sure the chart-js script is enqueued.');
+      return false;
+    }
+    var major = parseInt(Chart.version, 10);
+    if (major !== 4) {
+      console.error('Happy Addons: Chart.js v4 is required, but v' + Chart.version + ' is loaded. Update Happy Addons and Happy Addons Pro to matching versions.');
+      return false;
+    }
+    return true;
+  }
   function debounce(func, wait, immediate) {
     var timeout;
     return function () {
@@ -78,7 +101,10 @@ function haObserveTarget(target, callback) {
       type: 'image',
       image: {
         titleSrc: function titleSrc(item) {
-          return item.el.attr('title') ? item.el.attr('title') : item.el.find('img').attr('alt');
+          var title = item.el.attr('title') ? item.el.attr('title') : item.el.find('img').attr('alt');
+
+          // Magnific Popup inserts the title as HTML, the media title and alt are plain text.
+          return $('<div>').text(title || '').html();
         }
       },
       gallery: {
@@ -327,6 +353,22 @@ function haObserveTarget(target, callback) {
         initPopupGallery(self.getLightBoxSettings());
       }
     });
+
+    // The Justified Gallery library builds captions by concatenating the image alt or
+    // title into HTML. It keeps a caption that already exists, so add it as text first.
+    function addSafeCaptions($container) {
+      $container.children('.ha-justified-grid__item').each(function () {
+        var $item = $(this),
+          text = $item.find('> img').attr('alt') || $item.attr('title');
+        if (!text || $item.children('.caption').length) {
+          return;
+        }
+
+        // Mark it the same way the library marks the captions it creates.
+        $('<div class="caption"></div>').text(text).appendTo($item);
+        $item.data('jg.createdCaption', true);
+      });
+    }
     var JustifiedGrid = ModuleHandler.extend({
       onInit: function onInit() {
         ModuleHandler.prototype.onInit.apply(this, arguments);
@@ -388,7 +430,11 @@ function haObserveTarget(target, callback) {
         }
       },
       run: function run() {
-        this.elements.$container.justifiedGallery(this.getDefaultSettings());
+        var settings = this.getDefaultSettings();
+        if (settings.captions) {
+          addSafeCaptions(this.elements.$container);
+        }
+        this.elements.$container.justifiedGallery(settings);
         initPopupGallery(this.getLightBoxSettings());
       }
     });
@@ -464,8 +510,17 @@ function haObserveTarget(target, callback) {
         var $container = $scope.find('.ha-bar-chart-container'),
           $chart_canvas = $scope.find('#ha-bar-chart'),
           settings = $container.data('settings');
-        if ($container.length) {
-          new Chart($chart_canvas, settings);
+        if ($container.length && $chart_canvas.length) {
+          if (!haIsChartJsCompatible()) {
+            return;
+          }
+
+          // Chart.js throws if the canvas still holds a chart.
+          var chart = Chart.getChart && Chart.getChart($chart_canvas[0]);
+          if (chart) {
+            chart.destroy();
+          }
+          new Chart($chart_canvas[0], settings);
         }
       });
     };
@@ -477,7 +532,7 @@ function haObserveTarget(target, callback) {
       button.on("click", function (e) {
         e.preventDefault();
         var $self = $(this),
-          widget_id = $scope.data("id"),
+          widget_id = haSafeId($scope.data("id")),
           total = $self.data("total"),
           items = $scope.find('.ha-tweet-item').length;
         $.ajax({
@@ -487,6 +542,7 @@ function haObserveTarget(target, callback) {
             action: "ha_twitter_feed_action",
             security: HappyLocalize.nonce,
             widget_id: widget_id,
+            post_id: $self.data("post-id"),
             loaded_item: items
           },
           success: function success(response) {
@@ -517,7 +573,8 @@ function haObserveTarget(target, callback) {
         var filter_wrap = this.wrapper.find('.ha-post-tab-filter'),
           filter = filter_wrap.find('li'),
           event = this.wrapper.data('event'),
-          widget_id = this.$element.data('id');
+          widget_id = haSafeId(this.$element.data('id')),
+          post_id = this.wrapper.data('post-id');
         filter.on(event, debounce(function (e) {
           e.preventDefault();
           var $self = $(this),
@@ -547,6 +604,7 @@ function haObserveTarget(target, callback) {
                   action: "ha_post_tab_action",
                   security: HappyLocalize.nonce,
                   widget_id: widget_id,
+                  post_id: post_id,
                   term_id: term_id
                 },
                 beforeSend: function beforeSend() {
@@ -681,7 +739,7 @@ function haObserveTarget(target, callback) {
       var showPopup = calendarEl.data('show-popup');
       var allday_text = calendarEl.data('allday-text');
       var time_format = calendarEl.data('time-format');
-      var ECjson = window['HaECjson' + $scope.data('id')];
+      var ECjson = window['HaECjson' + haSafeId($scope.data('id'))];
       var events = ECjson;
       if ('undefined' == typeof events) {
         return;
@@ -828,7 +886,7 @@ function haObserveTarget(target, callback) {
           } else {
             if (info.event.url && info.event.extendedProps.external) {
               info.jsEvent.preventDefault();
-              var id = $scope.data('id'),
+              var id = haSafeId($scope.data('id')),
                 anchor = document.createElement('a'),
                 anchorReal,
                 timeout;
@@ -1050,7 +1108,7 @@ function haObserveTarget(target, callback) {
     };
     var PDF_View = function PDF_View($scope) {
       var $id = $scope.data('id');
-      var $settings = $scope.find(".viewer-" + $id).data('pdf-settings');
+      var $settings = $scope.find("." + CSS.escape("viewer-" + $id)).data('pdf-settings');
       if (!$settings || !/^(https?:)?\/\//i.test(String($settings.pdf_url).trim()) && String($settings.pdf_url).trim().charAt(0) !== '/') {
         return;
       }
@@ -1124,15 +1182,25 @@ function haObserveTarget(target, callback) {
     // 	}
     // );
 
+    // Same protocols WordPress allows in links; keeps out javascript:, data: and the like.
+    var haSafeProtocols = /^(https?|ftps?|mailto|news|ircs?|irc6|gopher|nntp|feed|telnet|mms|rtsp|sms|svn|tel|fax|xmpp|webcal|urn):$/i;
     $('body').on('click.onWrapperLink', '[data-ha-element-link]', function () {
       var $wrapper = $(this),
         data = $wrapper.data('ha-element-link'),
-        id = $wrapper.data('id'),
+        id = haSafeId($wrapper.data('id')),
         anchor = document.createElement('a'),
         anchorReal,
         timeout;
+      if (!data || 'string' !== typeof data.url || !data.url) {
+        return;
+      }
       anchor.id = 'happy-addons-wrapper-link-' + id;
       anchor.href = data.url;
+
+      // Any element can carry this attribute, so check the resolved protocol.
+      if (!haSafeProtocols.test(anchor.protocol)) {
+        return;
+      }
       anchor.target = data.is_external ? '_blank' : '_self';
       anchor.rel = data.nofollow ? 'nofollow noreferer' : '';
       anchor.style.display = 'none';
@@ -1603,7 +1671,7 @@ function haObserveTarget(target, callback) {
         var $scope = this.$element;
         $scope.find("title").remove();
         if (!$scope.hasClass("ha-svg-animated-yes")) return;
-        var elemID = $scope.data("id"),
+        var elemID = haSafeId($scope.data("id")),
           settings = this.getElementSettings(),
           scrollAction = settings.scroll_action,
           scrollTrigger = null,

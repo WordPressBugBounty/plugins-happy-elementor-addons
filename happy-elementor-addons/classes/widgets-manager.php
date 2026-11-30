@@ -21,6 +21,65 @@ class Widgets_Manager {
 				]);
 			}
 		}
+
+		self::ensure_widget_vendor_assets($widget);
+	}
+
+	/**
+	 * Last-resort asset safety net for widgets that are actually rendering.
+	 *
+	 * Widgets_Cache repairs a stale widget list before assets are enqueued. This
+	 * only covers a widget rendered outside any document that went through that
+	 * list, and adds vendor handles only, not the widget's own CSS.
+	 *
+	 * @param Element_Base $widget
+	 */
+	public static function ensure_widget_vendor_assets(Element_Base $widget) {
+		static $widgets_map = null;
+
+		$name = $widget->get_name();
+
+		// Resolve a global widget to the real widget it instances.
+		if ('global' === $name && method_exists($widget, 'get_original_element_instance')) {
+			$original = $widget->get_original_element_instance();
+			if ($original && method_exists($original, 'get_name')) {
+				$name = $original->get_name();
+			}
+		}
+
+		if (0 !== strpos((string) $name, 'ha-')) {
+			return;
+		}
+
+		if (null === $widgets_map) {
+			$widgets_map = self::get_widgets_map();
+		}
+
+		$widget_key = substr($name, 3);
+
+		if (! isset($widgets_map[$widget_key]['vendor'])) {
+			return;
+		}
+
+		$inactive = self::get_inactive_widgets();
+		if (in_array($widget_key, $inactive)) {
+			return;
+		}
+
+		$vendor = $widgets_map[$widget_key]['vendor'];
+
+		foreach (['css' => 'wp_enqueue_style', 'js' => 'wp_enqueue_script'] as $type => $enqueue) {
+			if (empty($vendor[$type]) || ! is_array($vendor[$type])) {
+				continue;
+			}
+			foreach ($vendor[$type] as $handle) {
+				if (wp_style_is($handle, 'registered') && $enqueue === 'wp_enqueue_style') {
+					wp_enqueue_style($handle);
+				} elseif (wp_script_is($handle, 'registered') && $enqueue === 'wp_enqueue_script') {
+					wp_enqueue_script($handle);
+				}
+			}
+		}
 	}
 
 	public static function get_inactive_widgets() {

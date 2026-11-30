@@ -6,12 +6,15 @@
   window.haHasIconLibrary = function () {
     return elementor.helpers && elementor.helpers.renderIcon;
   };
-  window.haGetFeatureLabel = function (text) {
-    var div = document.createElement("DIV");
-    div.innerHTML = text;
-    text = div.textContent || div.innerText || text;
-    return text.length > 20 ? text.substring(0, 20) + "..." : text;
+
+  // Returns an escaped plain text label. DOMParser documents do not load resources or run scripts.
+  // A separate name, because Happy Addons Pro defines its own haGetFeatureLabel.
+  window.haGetEscapedFeatureLabel = function (text) {
+    var doc = new DOMParser().parseFromString(String(text || ""), "text/html");
+    var label = doc.body.textContent || "";
+    return _.escape(label.length > 20 ? label.substring(0, 20) + "..." : label);
   };
+  window.haGetFeatureLabel = window.haGetEscapedFeatureLabel;
   window.haGetTranslated = function (stringKey, templateArgs) {
     return elementorCommon.translate(stringKey, null, templateArgs, HappyAddonsEditor.i18n);
   };
@@ -37,7 +40,7 @@
       return;
     }
     settings = view.model.attributes.settings.toJSON();
-    var buttonText = !_.isUndefined(settings[args.text]) ? settings[args.text] : "",
+    var buttonText = !_.isUndefined(settings[args.text]) ? _.escape(settings[args.text]) : "",
       hasOldIcon = !_.isUndefined(settings[args.oldIcon]) && settings[args.oldIcon] ? true : false,
       hasNewIcon = !_.isUndefined(settings[args.newIcon]) && _.isObject(settings[args.newIcon]) && settings[args.newIcon].value ? true : false;
     if (!buttonText && !hasNewIcon && !hasOldIcon) {

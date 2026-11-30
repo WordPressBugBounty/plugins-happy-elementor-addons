@@ -854,7 +854,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     })).filter(Boolean).forEach(function (item) {
       var configs = features[item[0]] || {};
       Object.keys(configs).forEach(function (id) {
-        var el = d.querySelector('[data-id="' + id.replace(/"/g, '') + '"]');
+        var el = d.querySelector('[data-id="' + String(id).replace(/[^a-zA-Z0-9_-]/g, '') + '"]');
         if (el && !instances.has(el)) {
           register(el, new item[1](el, configs[id]));
         }

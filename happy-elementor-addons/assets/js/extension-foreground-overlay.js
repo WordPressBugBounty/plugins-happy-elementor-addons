@@ -23,7 +23,7 @@
         return value;
       },
       getStyleTag: function getStyleTag() {
-        var id = this.$element.data('id');
+        var id = String(this.$element.data('id') || '').replace(/[^a-zA-Z0-9_-]/g, '');
         if (!id) {
           return null;
         }
@@ -65,7 +65,7 @@
         }
         this.$element.addClass('ha-foreground-overlay-active');
         var tag = this.getStyleTag(),
-          selector = '.elementor-element-' + this.$element.data('id');
+          selector = '.elementor-element-' + String(this.$element.data('id') || '').replace(/[^a-zA-Z0-9_-]/g, '');
         if (tag) {
           tag.textContent = selector + ' { ' + css + ' } ' + selector + ' > .elementor-element-overlay { z-index: 10000; }';
         }
